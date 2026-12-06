@@ -3,7 +3,7 @@ module github.com/fabianoflorentino/stracectl
 go 1.26.10
 
 require (
-	github.com/charmbracelet/bubbletea v1.3.10
+	github.com/charmbracelet/bubbletea v1.3.11
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/cilium/ebpf v0.22.0
 	github.com/gorilla/websocket v1.5.3
