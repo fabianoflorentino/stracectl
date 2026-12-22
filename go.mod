@@ -1,6 +1,6 @@
 module github.com/fabianoflorentino/stracectl
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/charmbracelet/bubbletea v1.3.10
