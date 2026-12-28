@@ -253,13 +253,14 @@ jobs:
     if: ${{ github.event.inputs.dry_run != 'true' }}
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
-          go-version: ">=1.26"
-
-      - name: Checkout repository
-        uses: actions/checkout@v6
+          go-version-file: go.mod
+          cache: true
 
       - name: Update pkg.go.dev
         run: GOPROXY=https://proxy.golang.org go list -m github.com/fabianoflorentino/stracectl@${{ needs.version.outputs.next_version }}

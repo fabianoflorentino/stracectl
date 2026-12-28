@@ -37,6 +37,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Check Go toolchain version consistency
+        run: bash scripts/check-go-version.sh
+
       - name: Set up Go
         uses: actions/setup-go@v7
         with:

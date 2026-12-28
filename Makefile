@@ -275,6 +275,11 @@ update-tools: ## Install/update Go development tools (gopls, dlv, gotests, impl,
 	@command -v asdf >/dev/null 2>&1 && asdf reshim golang || true
 	@echo -e "$(GREEN)✓ Go tools updated!$(NC)"
 
+check-go-version: ## Fail if the Go version drifts across go.mod, .tool-versions, README and CI
+	@echo -e "$(BLUE)🔍 Checking Go toolchain version consistency...$(NC)"
+	@bash scripts/check-go-version.sh
+	@echo -e "$(GREEN)✓ Go version consistent$(NC)"
+
 check-deps: ## Check that all required dependencies are installed
 	@echo -e "$(BLUE)🔍 Checking dependencies...$(NC)"
 	@command -v go     >/dev/null 2>&1 || { echo -e "$(RED)❌ Go is not installed$(NC)";      exit 1; }

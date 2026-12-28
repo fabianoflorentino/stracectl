@@ -21,7 +21,7 @@ serving Prometheus metrics and a web dashboard.
 
 ## Requirements
 
-- Go (project uses `go 1.26.1`) — see [go.mod](go.mod)
+- Go (project uses `go 1.27.5`) — see [go.mod](go.mod)
 - Optional: clang + bpf2go to generate eBPF artifacts when using the eBPF backend
 - Docker (for image targets) and Hugo (to build the docs site)
 
