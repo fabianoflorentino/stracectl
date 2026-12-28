@@ -60,6 +60,10 @@ The following features are complete and shipped. They are listed here for refere
 - **Dependency and toolchain alignment** — Go 1.26.10 across `go.mod` and CI, `x/text` CVE fix, Dependabot updates and reproducible eBPF toolchain pinning (#43, #48).
 - **eBPF test isolation** — stub-only tests are gated behind `!ebpf` so privileged integration runs are not mixed with non-eBPF assertions (#46).
 - **Structured event export** — `--save-events` writes versioned NDJSON from `run`, `attach` and `stats`, with privacy filtering and redaction. The OpenTelemetry exporter remains tracked in #54.
+- **OpenTelemetry export** — `--otel-endpoint` exports syscall events as spans and aggregated latency as metrics to an OTLP/HTTP collector, with `--otel-sampling`, `--otel-service-name` and privacy-pipeline redaction (#54).
+- **Go toolchain consistency check** — `scripts/check-go-version.sh` (and `make check-go-version`) fail CI when the Go version drifts across `go.mod`, `.tool-versions` and `README.md`; all workflows now use `go-version-file: go.mod` (#50).
+- **Guided triage** — `stracectl triage` runs a bounded capture and prints a prioritized summary (top errors, slowest syscalls, network failures, top files) with text or JSON output (#64).
+- **Syscall/errno explanations** — `stracectl explain syscall <name>` and `stracectl explain errno <code>` describe causes, impact and remediation, backed by `internal/reference` (#64).
 
 ---
 
@@ -152,10 +156,7 @@ Notes:
 ### Short-term (next 1–2 weeks)
 
 - **Kubernetes context enrichment** — auto-detect namespace, pod, container, node, workload, restart count, exit code and resource pressure; add labels to metrics, events, reports and NDJSON. See #63.
-- **Guided triage** — `stracectl triage` runs a bounded capture and prints prioritized findings with next steps. See #64.
-- **Syscall/errno explanations** — `stracectl explain syscall|errno` with causes and remediation hints. See #64.
 - **Bounded investigations** — `--duration`, `--until`, `--max-events` and `--snapshot`. See #55.
-- **OpenTelemetry export** — OTel spans and metrics for syscall events and aggregated latency; the NDJSON `--save-events` export is already delivered. See #54.
 - **Unified CLI flags** — `--filter-syscalls`, `--trace-path`, `--string-limit`, `--status` and `--timestamps`, wired to both backends. See #55.
 - **`--decode-fds`** — expose the existing FD mapper as an opt-in flag with caching. See #56.
 
@@ -215,16 +216,14 @@ Notes:
 ## Next steps (recommended order)
 
 1. Implement Kubernetes context enrichment and expose it in metrics, events, reports and the API (#63).
-2. Add `stracectl triage` and syscall/errno explanations (#64).
-3. Add network/DNS, TopSockets and timeline views (#57).
-4. Add bounded captures (`--duration`, `--until`, `--max-events`, `--snapshot`) (#55).
-5. Implement the OpenTelemetry exporter (#54); the NDJSON `--save-events` export is delivered.
-6. Add capture-on-exit and restart investigation (#65).
-7. Implement session save/load/diff, baseline comparison and configurable alerts (#58).
-8. Add process/container topology and `--unit`/`--cgroup` selectors (#67).
-9. Build the kubectl plugin and Trace CRD/operator (#66).
-10. Harden sidecar exposure with RBAC, mTLS and audit (#70).
-11. Build the central agent/collector and plugin system (#68, #69).
+2. Add network/DNS, TopSockets and timeline views (#57).
+3. Add bounded captures (`--duration`, `--until`, `--max-events`, `--snapshot`) (#55).
+4. Add capture-on-exit and restart investigation (#65).
+5. Implement session save/load/diff, baseline comparison and configurable alerts (#58).
+6. Add process/container topology and `--unit`/`--cgroup` selectors (#67).
+7. Build the kubectl plugin and Trace CRD/operator (#66).
+8. Harden sidecar exposure with RBAC, mTLS and audit (#70).
+9. Build the central agent/collector and plugin system (#68, #69).
 
 ---
 
@@ -232,6 +231,6 @@ Notes:
 
 | Tier | Scope | Estimate |
 |---|---|---|
-| Short-term | K8s context, triage/explain, bounded captures, OTel export, unified flags | A few days to 1 sprint |
+| Short-term | K8s context, bounded captures, unified flags | A few days to 1 sprint |
 | Mid-term | Network/DNS/timeline, crash investigation, sessions/baseline/alerts, topology, K8s-native UX, sidecar security | 2–4 sprints |
 | Long-term | Agent/collector, plugins, OTel/Grafana correlation, stack traces, kernel-side decodes, GoReleaser/SBOM | Larger projects requiring design and security review |

@@ -266,6 +266,63 @@ The command prints the active privacy options, compiled redaction patterns, and
 an example of a redacted event, which helps confirm that no sensitive data leaks
 before committing to a full trace session.
 
+### Explain a syscall or errno
+
+`explain` also provides plain-language reference for syscalls and errno values,
+with description, signature, common causes, impact and remediation hints:
+
+```bash
+stracectl explain syscall openat
+stracectl explain errno ENOENT
+```
+
+This is useful during triage: pair `stracectl triage` (below) with
+`stracectl explain errno <code>` to turn a finding into a next step.
+
+### Guided triage
+
+`stracectl triage` runs a bounded capture (default 30s) and prints a prioritized
+summary — top errors, slowest syscalls, network failures and top files — without
+requiring manual panel navigation:
+
+```bash
+sudo stracectl triage 1234                       # attach to a PID
+sudo stracectl triage --pid 1234 --duration 10s  # bounded by time
+sudo stracectl triage --container myapp          # discover a container PID
+sudo stracectl triage -- curl https://example.com  # trace a command
+sudo stracectl triage --report triage.html -- curl https://example.com
+sudo stracectl triage --json --pid 1234          # machine-readable JSON
+```
+
+The capture is bounded by `--duration` (also honoured by SIGINT/SIGTERM), so it
+is safe to run in production. The summary respects the `--backend` flag and
+supports `--per-pid` grouping.
+
+### OpenTelemetry export
+
+`--otel-endpoint` exports syscall events as spans and aggregated latency as
+metrics to an OTLP/HTTP collector, reusing the privacy/redaction pipeline:
+
+```bash
+sudo stracectl run --otel-endpoint localhost:4318 --otel-insecure curl https://example.com
+sudo stracectl attach --otel-endpoint collector:4318 --otel-service-name myapp 1234
+```
+
+Available flags:
+
+| Flag | Description |
+| ---- | ----------- |
+| `--otel-endpoint` | OTLP/HTTP collector `host:port` (enables export) |
+| `--otel-insecure` | Use plain HTTP instead of TLS (local collectors) |
+| `--otel-service-name` | `service.name` resource attribute (default `stracectl`) |
+| `--otel-sampling` | Fraction (0..1) of events exported as spans; metrics are always recorded |
+
+Each syscall event becomes a span (duration = kernel latency, error status on
+failure). Three metrics are recorded, labelled by `syscall.name`:
+`stracectl.syscall.calls`, `stracectl.syscall.errors`, and
+`stracectl.syscall.duration` (nanoseconds). Export respects the privacy flags
+(`--privacy-level`, `--no-args`, `--redact-patterns`, `--syscalls`, `--exclude`).
+
 ---
 
 ## Dashboard screenshots
